@@ -1,0 +1,471 @@
+}
+
+    return 0;
+#endif
+    WSACleanup();
+
+#ifdef _WIN32
+    closeSocket(serverSocket);
+
+    }
+               clientAddress, root).detach();
+        thread(handleClient, clientSocket,
+        // One independent thread for each connection.
+#include <iostream>
+#include <fstream>
+        return 1;
+    }
+    if (listen(serverSocket, 10) < 0)
+    {
+        cout << "Listen failed.\n";
+#ifdef _WIN32
+        WSACleanup();
+        return 1;
+    }
+
+    cout << "\nHTTP server started successfully.\n";
+    cout << "Port: " << port << endl;
+    cout << "Document root: " << root.string() << endl;
+
+    cout << "Open: http://localhost:" << port << "/\n";
+
+    while (true)
+    {
+        sockaddr_in clientAddress{};
+
+#ifdef _WIN32
+        int addressLength = sizeof(clientAddress);
+#else
+        socklen_t addressLength = sizeof(clientAddress);
+#endif
+
+        socket_t clientSocket =
+            accept(serverSocket,
+                   reinterpret_cast<sockaddr*>(&clientAddress),
+                   &addressLength);
+        if (clientSocket == BAD_SOCKET)
+            continue;
+
+    cout << "Press Ctrl+C to stop the server.\n\n";
+#endif
+        closeSocket(serverSocket);
+
+#include <sstream>
+#endif
+#include <string>
+        WSACleanup();
+#include <vector>
+#include <thread>
+        closeSocket(serverSocket);
+#ifdef _WIN32
+#include <mutex>
+#include <filesystem>
+#include <algorithm>
+        cout << "Bind failed. Port may already be in use.\n";
+#include <cctype>
+#include <cstring>
+
+#ifdef _WIN32
+    #define WIN32_LEAN_AND_MEAN
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    {
+    using socket_t = SOCKET;
+    const socket_t BAD_SOCKET = INVALID_SOCKET;
+    void closeSocket(socket_t s) { closesocket(s); }
+#else
+    #include <sys/types.h>
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    #include <arpa/inet.h>
+    #include <unistd.h>
+    #include <signal.h>
+    using socket_t = int;
+             sizeof(serverAddress)) < 0)
+    const socket_t BAD_SOCKET = -1;
+    void closeSocket(socket_t s) { close(s); }
+#endif
+
+using namespace std;
+namespace fs = std::filesystem;
+
+string studentID;
+mutex logMutex;
+
+bool sendAll(socket_t client, const char* data, size_t length)
+{
+    size_t sent = 0;
+
+    while (sent < length)
+    {
+        size_t remaining = length - sent;
+             reinterpret_cast<sockaddr*>(&serverAddress),
+        int amount = static_cast<int>(
+            min(remaining, static_cast<size_t>(1024 * 1024))
+        );
+
+        int n = send(client, data + sent, amount, 0);
+
+        if (n <= 0)
+            return false;
+
+        sent += n;
+    }
+
+    return true;
+}
+
+bool sendAll(socket_t client, const string& data)
+{
+    if (bind(serverSocket,
+    return sendAll(client, data.data(), data.size());
+}
+
+string getContentType(const fs::path& file)
+{
+    string ext = file.extension().string();
+
+    transform(ext.begin(), ext.end(), ext.begin(),
+        [](unsigned char c) { return static_cast<char>(tolower(c)); });
+
+    if (ext == ".html")
+        return "text/html";
+
+    if (ext == ".txt")
+        return "text/plain";
+
+    serverAddress.sin_port = htons(port);
+
+    return "application/octet-stream";
+}
+
+void sendResponse(
+    socket_t client,
+    const string& status,
+    const string& contentType,
+    const string& body)
+{
+    string header =
+        "HTTP/1.1 " + status + "\r\n" +
+        "Content-Type: " + contentType + "\r\n" +
+        "Content-Length: " + to_string(body.size()) + "\r\n" +
+        "Connection: close\r\n" +
+        "X-Student-ID: " + studentID + "\r\n" +
+        "\r\n";
+
+    sendAll(client, header);
+    sendAll(client, body);
+}
+
+void sendError(socket_t client, const string& status,
+               const string& message)
+    serverAddress.sin_addr.s_addr = htonl(INADDR_ANY);
+{
+    string body =
+        "<!DOCTYPE html>\n"
+        "<html><head><title>" + status +
+        "</title></head><body><h1>" + status +
+        "</h1><p>" + message +
+        "</p></body></html>\n";
+
+    sendResponse(client, status, "text/html", body);
+}
+
+bool isInsideRoot(const fs::path& root, const fs::path& file)
+{
+    auto r = root.begin();
+    auto f = file.begin();
+
+    for (; r != root.end(); ++r, ++f)
+    {
+        if (f == file.end() || *r != *f)
+            return false;
+    }
+
+    return true;
+}
+
+string decodePath(string path)
+{
+    string result;
+
+    for (size_t i = 0; i < path.size(); i++)
+
+    serverAddress.sin_family = AF_INET;
+    {
+        if (path[i] == '%' && i + 2 < path.size())
+        {
+            try
+            {
+                int value = stoi(path.substr(i + 1, 2), nullptr, 16);
+                result += static_cast<char>(value);
+                i += 2;
+            }
+            catch (...)
+            {
+                result += path[i];
+            }
+        }
+        else
+        {
+            result += path[i];
+        }
+    }
+
+    return result;
+}
+
+void handleClient(socket_t client, sockaddr_in address, fs::path root)
+{
+    string request;
+    char buffer[4096];
+    bool complete = false;
+
+    // Read until the HTTP header-ending blank line.
+    while (request.find("\r\n\r\n") == string::npos)
+    {
+        int n = recv(client, buffer, sizeof(buffer), 0);
+
+        if (n <= 0)
+            break;
+
+        request.append(buffer, n);
+
+    if (request.find("\r\n\r\n") == string::npos ||
+    {
+        return;
+        (input >> extra) ||
+        closeSocket(client);
+        return;
+    // Only GET is supported.
+    {
+    if (query != string::npos)
+        path = path.substr(0, query);
+    path = decodePath(path);
+
+    if (path.empty() || path[0] != '/' ||
+        path.find('\\') != string::npos)
+    {
+        sendError(client, "400 Bad Request",
+    sockaddr_in serverAddress{};
+        closeSocket(client);
+        return;
+    }
+
+    // The root URL displays one.html.
+    if (path == "/")
+        path = "/one.html";
+
+    fs::path relativePath = path.substr(1);
+
+    // Prevent directory traversal.
+    for (const auto& part : relativePath)
+    {
+        if (part == ".." || part == ".")
+        {
+            sendError(client, "404 Not Found",
+                      "File not found.");
+            closeSocket(client);
+            return;
+        }
+    }
+
+    fs::path filePath = root / relativePath;
+
+
+    error_code ec;
+
+    fs::path actualPath = fs::weakly_canonical(filePath, ec);
+
+    if (ec || !isInsideRoot(root, actualPath) ||
+        !fs::exists(actualPath) ||
+        !fs::is_regular_file(actualPath))
+    {
+        sendError(client, "404 Not Found",
+                  "The requested file does not exist.");
+        return 1;
+    }
+
+    cout << "Enter your full registration number: ";
+    getline(cin, studentID);
+
+    if (studentID.empty())
+    {
+        return 1;
+    }
+
+    WSADATA wsa;
+
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
+    {
+        cout << "Winsock initialization failed.\n";
+        return 1;
+    }
+#else
+               &reuse, sizeof(reuse));
+#endif
+#endif
+
+    socket_t serverSocket =
+        socket(AF_INET, SOCK_STREAM, 0);
+
+    if (serverSocket == BAD_SOCKET)
+    {
+        cout << "Socket creation failed.\n";
+        return 1;
+    }
+
+    int reuse = 1;
+
+#ifdef _WIN32
+    setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR,
+               reinterpret_cast<const char*>(&reuse),
+               sizeof(reuse));
+    setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR,
+#else
+    signal(SIGPIPE, SIG_IGN);
+#ifdef _WIN32
+        cout << "Registration number is required.\n";
+        closeSocket(client);
+        cout << "Document root must be a directory.\n";
+        return;
+    {
+
+    if (!fs::is_directory(root))
+    }
+
+    // Open the file in binary mode.
+    }
+    ifstream file(actualPath, ios::binary | ios::ate);
+
+    if (!file)
+    {
+        sendError(client, "404 Not Found",
+                  "Unable to open requested file.");
+        closeSocket(client);
+        return 1;
+        return;
+    }
+
+    streamsize fileSize = file.tellg();
+    file.seekg(0, ios::beg);
+    catch (...)
+    {
+        cout << "Document root does not exist.\n";
+
+    string contentType = getContentType(actualPath);
+
+    }
+    string header =
+        "HTTP/1.1 200 OK\r\n" +
+        string("Content-Type: ") + contentType + "\r\n" +
+        "Content-Length: " + to_string(fileSize) + "\r\n" +
+        "Connection: close\r\n" +
+    try
+    {
+        root = fs::canonical(argv[2]);
+        "X-Student-ID: " + studentID + "\r\n" +
+        "\r\n";
+
+    if (!sendAll(client, header))
+    {
+        closeSocket(client);
+    fs::path root;
+
+        return;
+    }
+
+    // Send the complete file, even if send() sends only part.
+    char fileBuffer[8192];
+
+    while (file)
+    {
+        file.read(fileBuffer, sizeof(fileBuffer));
+        streamsize bytesRead = file.gcount();
+
+
+        if (bytesRead > 0)
+        {
+            if (!sendAll(client, fileBuffer,
+                         static_cast<size_t>(bytesRead)))
+            {
+                break;
+            }
+    }
+        }
+    }
+
+    file.close();
+    closeSocket(client);
+}
+
+int main(int argc, char* argv[])
+{
+    if (argc != 3)
+    {
+        return 1;
+        cout << "Usage: ./server <port> <document_root>\n";
+        return 1;
+    }
+
+    int port = 0;
+
+    try
+        cout << "Port must be between 1 and 65535.\n";
+    {
+        port = stoi(argv[1]);
+    }
+    catch (...)
+    {
+        cout << "Invalid port number.\n";
+    }
+    {
+
+    if (port < 1 || port > 65535)
+        return 1;
+                  "Invalid request path.");
+
+
+    size_t query = path.find('?');
+    // Remove query string.
+        sendError(client, "501 Not Implemented",
+
+    }
+        closeSocket(client);
+        return;
+                  "Only GET requests are supported.");
+    if (method != "GET")
+
+    }
+                  "Invalid HTTP request line.");
+        version.rfind("HTTP/", 0) != 0)
+        sendError(client, "400 Bad Request",
+    {
+    if (method.empty() || path.empty() || version.empty() ||
+    // Split the request line into exactly three parts.
+
+
+    input >> method >> path >> version;
+    istringstream input(requestLine);
+    string method, path, version, extra;
+
+    }
+
+        sendError(client, "400 Bad Request",
+        closeSocket(client);
+                  "Incomplete HTTP request.");
+        lineEnd == string::npos)
+             << " " << requestLine << endl;
+
+    }
+             << ntohs(address.sin_port)
+        if (request.size() > 65536)
+        cout << ip << ":"
+        lock_guard<mutex> lock(logMutex);
+
+            break;
+    inet_ntop(AF_INET, &address.sin_addr, ip, sizeof(ip));
+
+    {
+    }
+
